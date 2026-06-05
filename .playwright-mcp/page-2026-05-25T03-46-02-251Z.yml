@@ -1,0 +1,122 @@
+- generic [active] [ref=e1]:
+  - navigation [ref=e2]:
+    - generic [ref=e3]:
+      - link " HomeTask beta" [ref=e4] [cursor=pointer]:
+        - /url: /
+        - generic [ref=e6]: 
+        - text: HomeTask
+        - generic [ref=e7]: beta
+      - generic [ref=e8]:
+        - list [ref=e9]:
+          - listitem [ref=e10]:
+            - link " Мои группы" [ref=e11] [cursor=pointer]:
+              - /url: /groups/
+              - generic [ref=e12]: 
+              - text: Мои группы
+          - listitem [ref=e13]:
+            - link " Задания" [ref=e14] [cursor=pointer]:
+              - /url: /tasks/
+              - generic [ref=e15]: 
+              - text: Задания
+          - listitem [ref=e16]:
+            - link " Экзамены" [ref=e17] [cursor=pointer]:
+              - /url: /exams/
+              - generic [ref=e18]: 
+              - text: Экзамены
+        - generic [ref=e19]:
+          - generic [ref=e20]:
+            - generic: 
+            - searchbox "Поиск..." [ref=e21]
+          - button "" [ref=e23] [cursor=pointer]:
+            - generic [ref=e24]: 
+          - generic [ref=e25]:
+            - button "" [ref=e26] [cursor=pointer]:
+              - generic [ref=e27]: 
+            - text:  
+          - generic [ref=e28]:
+            - button "AN andrei Студент" [ref=e29] [cursor=pointer]:
+              - generic [ref=e30]: AN
+              - text: andrei
+              - generic [ref=e31]: Студент
+            - text:  
+  - generic [ref=e33]:
+    - generic [ref=e34]:
+      - generic [ref=e35]:
+        - link "Задания" [ref=e36] [cursor=pointer]:
+          - /url: /tasks/
+        - generic [ref=e37]: /
+        - link "Test Task" [ref=e38] [cursor=pointer]:
+          - /url: /tasks/2/
+        - generic [ref=e39]: /
+        - generic [ref=e40]: Решение
+      - generic [ref=e41]:
+        - generic [ref=e42]: 
+        - text: Python
+      - link "Отмена" [ref=e43] [cursor=pointer]:
+        - /url: /tasks/2/
+      - button " Submit" [ref=e44] [cursor=pointer]:
+        - generic [ref=e45]: 
+        - text: Submit
+    - generic [ref=e46]:
+      - generic [ref=e47]:
+        - generic [ref=e48]:
+          - generic [ref=e49] [cursor=pointer]:
+            - generic [ref=e50]: 
+            - text: Задание
+          - generic [ref=e51] [cursor=pointer]:
+            - generic [ref=e52]: 
+            - text: Подсказки
+          - generic [ref=e53] [cursor=pointer]:
+            - generic [ref=e54]: 
+            - text: Сниппеты
+        - generic [ref=e143]:
+          - generic [ref=e144]: Полезные функции
+          - generic [ref=e145]:
+            - generic [ref=e146]: "› sorted(lst, key=lambda x: x[1]) — сортировка по ключу"
+            - generic [ref=e147]: › enumerate(lst) — for i, v in enumerate(lst)
+            - generic [ref=e148]: › zip(a, b) — пары из двух списков
+            - generic [ref=e149]: › dict.get(key, default) — безопасное получение
+            - generic [ref=e150]: › " ".join(list) — объединить список строк
+            - generic [ref=e151]: › int(input()) — число; input().split() — несколько
+            - generic [ref=e152]: › [x*2 for x in lst if x > 0] — list comprehension
+            - generic [ref=e153]: › Counter(lst) — частота элементов
+        - text:     
+      - generic [ref=e75]:
+        - generic [ref=e76]:
+          - generic [ref=e77]:
+            - generic [ref=e78]: 
+            - text: Редактор
+          - generic [ref=e79]: Ln 1, Col 1
+          - button " Прикрепить файл" [ref=e80] [cursor=pointer]:
+            - generic [ref=e81]: 
+            - text: Прикрепить файл
+        - code [ref=e83]:
+          - generic [ref=e84]:
+            - generic [ref=e86]:
+              - generic [ref=e89]: "1"
+              - generic [ref=e91]: "2"
+              - generic [ref=e140]:
+                - generic [ref=e141] [cursor=pointer]: 
+                - generic [ref=e142]: "3"
+              - generic [ref=e95]: "4"
+              - generic [ref=e97]: "5"
+              - generic [ref=e99]: "6"
+              - generic [ref=e101]: "7"
+              - generic [ref=e103]: "8"
+            - generic [ref=e116]:
+              - generic [ref=e118]: "# Ваше решение"
+              - generic [ref=e121]: "def solve():"
+              - generic [ref=e123]: "# напишите код здесь"
+              - generic [ref=e125]: pass
+              - generic [ref=e128]: solve()
+            - textbox "Editor content;Press Alt+F1 for Accessibility Options." [ref=e131]: "# Ваше решение def solve(): # напишите код здесь pass solve()"
+        - generic [ref=e133]:
+          - generic [ref=e134] [cursor=pointer]:
+            - generic [ref=e135]:
+              - generic [ref=e136]: 
+              - text: Консоль
+            - generic [ref=e137]: 
+          - generic [ref=e138]: // Нажмите Run для запуска тест-кейсов
+  - generic [ref=e139]:
+    - alert
+    - alert

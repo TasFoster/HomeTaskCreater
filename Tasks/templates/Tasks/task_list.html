@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Задания{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-file-code-fill"></i> Задания</h2>
+    {% if user.is_teacher %}
+    <a href="{% url 'task_create' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Создать задание</a>
+    {% endif %}
+</div>
+
+<div class="mb-3 d-flex flex-wrap gap-2">
+    <a href="{% url 'task_list' %}" class="btn btn-sm {% if not subject_filter %}btn-primary{% else %}btn-outline-secondary{% endif %}">Все</a>
+    {% for code, label in subject_choices %}
+    <a href="?subject={{ code }}" class="btn btn-sm {% if subject_filter == code %}btn-primary{% else %}btn-outline-secondary{% endif %}">{{ label }}</a>
+    {% endfor %}
+</div>
+
+{% if tasks %}
+<div class="row g-3">
+    {% for task in tasks %}
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h6 class="card-title mb-0">{{ task.title }}</h6>
+                    <span class="badge bg-secondary">{{ task.get_subject_display }}</span>
+                </div>
+                <p class="text-muted small">{{ task.description|truncatechars:100 }}</p>
+                <div class="small text-muted">
+                    <i class="bi bi-calendar"></i> Дедлайн: {{ task.deadline|date:"d.m.Y H:i" }}
+                    <br><i class="bi bi-people"></i> Группа: {{ task.group.name }}
+                </div>
+            </div>
+            <div class="card-footer bg-transparent d-flex gap-2">
+                <a href="{% url 'task_detail' task.pk %}" class="btn btn-outline-primary btn-sm">Открыть</a>
+                {% if user.is_teacher %}
+                <a href="{% url 'task_edit' task.pk %}" class="btn btn-outline-secondary btn-sm">Изменить</a>
+                {% if task.subject == 'python' %}
+                <a href="{% url 'task_test_cases' task.pk %}" class="btn btn-outline-info btn-sm">Тесты</a>
+                {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="text-center text-muted py-5">
+    <i class="bi bi-file-code fs-1"></i>
+    <p class="mt-2">Заданий нет</p>
+</div>
+{% endif %}
+{% endblock %}

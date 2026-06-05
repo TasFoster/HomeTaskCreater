@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Статистика — {{ student.get_full_name|default:student.username }}{% endblock %}
+{% block content %}
+<h2 class="mb-4"><i class="bi bi-person-lines-fill"></i> {{ student.get_full_name|default:student.username }}</h2>
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white shadow-sm">
+            <div class="card-body">
+                <div class="fs-2 fw-bold">{{ total_sub }}</div>
+                <div>Всего сдач</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white shadow-sm">
+            <div class="card-body">
+                <div class="fs-2 fw-bold">{{ accepted_count }}</div>
+                <div>Принято</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info text-white shadow-sm">
+            <div class="card-body">
+                <div class="fs-2 fw-bold">{{ exam_results|length }}</div>
+                <div>Экзаменов сдано</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-7">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header"><strong>Задания</strong></div>
+            <div class="table-responsive">
+                <table class="table table-sm table-hover mb-0">
+                    <thead class="table-light">
+                        <tr><th>Задание</th><th>Предмет</th><th>Попытка</th><th>Статус</th><th>Балл</th><th>Дата</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for sub in submissions %}
+                        <tr>
+                            <td><a href="{% url 'submission_detail' sub.pk %}">{{ sub.task.title|truncatechars:30 }}</a></td>
+                            <td><span class="badge bg-secondary">{{ sub.task.get_subject_display }}</span></td>
+                            <td>#{{ sub.attempt_number }}</td>
+                            <td><span class="badge {% if sub.status == 'accepted' %}bg-success{% elif sub.status == 'rejected' %}bg-danger{% else %}bg-warning text-dark{% endif %}">{{ sub.get_status_display }}</span></td>
+                            <td>{% if sub.score is not None %}{{ sub.score }}/{{ sub.task.max_score }}{% else %}—{% endif %}</td>
+                            <td><small>{{ sub.submitted_at|date:"d.m.Y" }}</small></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="6" class="text-center text-muted">Нет сдач</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-5">
+        <div class="card shadow-sm">
+            <div class="card-header"><strong>Экзамены</strong></div>
+            <div class="list-group list-group-flush">
+                {% for result in exam_results %}
+                <a href="{% url 'exam_result' result.exam.pk result.pk %}" class="list-group-item list-group-item-action">
+                    <div class="d-flex justify-content-between">
+                        <span>{{ result.exam.title }}</span>
+                        <span class="badge {% if result.percentage >= 70 %}bg-success{% elif result.percentage >= 40 %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+                            {{ result.score }}/{{ result.total }} ({{ result.percentage }}%)
+                        </span>
+                    </div>
+                    <small class="text-muted">Попытка #{{ result.attempt_number }} | {{ result.taken_at|date:"d.m.Y" }}</small>
+                </a>
+                {% empty %}
+                <div class="list-group-item text-muted text-center">Нет результатов</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

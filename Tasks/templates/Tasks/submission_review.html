@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Проверить сдачу{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-lg-7">
+        <h3 class="mb-3">Проверка: {{ submission.task.title }}</h3>
+        <div class="card shadow-sm mb-3">
+            <div class="card-body">
+                <strong>{{ submission.student.get_full_name|default:submission.student.username }}</strong>
+                <span class="text-muted ms-2">Попытка #{{ submission.attempt_number }}</span>
+                <a href="{% url 'submission_detail' submission.pk %}" class="btn btn-sm btn-outline-primary float-end">Просмотр кода</a>
+            </div>
+        </div>
+        <div class="card shadow-sm">
+            <div class="card-header"><h5 class="mb-0">Оценка</h5></div>
+            <div class="card-body p-4">
+                <form method="post">
+                    {% csrf_token %}
+                    {% for field in form %}
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}<div class="text-danger small mt-1">{{ field.errors.0 }}</div>{% endif %}
+                    </div>
+                    {% endfor %}
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-success" type="submit">Сохранить оценку</button>
+                        <a href="{% url 'submission_detail' submission.pk %}" class="btn btn-outline-secondary">Отмена</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,82 @@
+- generic [active] [ref=e1]:
+  - navigation [ref=e2]:
+    - generic [ref=e3]:
+      - link " HomeTask beta" [ref=e4] [cursor=pointer]:
+        - /url: /
+        - generic [ref=e6]: 
+        - text: HomeTask
+        - generic [ref=e7]: beta
+      - generic [ref=e8]:
+        - list [ref=e9]:
+          - listitem [ref=e10]:
+            - link " Группы" [ref=e11] [cursor=pointer]:
+              - /url: /groups/
+              - generic [ref=e12]: 
+              - text: Группы
+          - listitem [ref=e13]:
+            - link " Задания" [ref=e14] [cursor=pointer]:
+              - /url: /tasks/
+              - generic [ref=e15]: 
+              - text: Задания
+          - listitem [ref=e16]:
+            - link " Экзамены" [ref=e17] [cursor=pointer]:
+              - /url: /exams/
+              - generic [ref=e18]: 
+              - text: Экзамены
+        - generic [ref=e19]:
+          - generic [ref=e20]:
+            - generic: 
+            - searchbox "Поиск..." [ref=e21]
+          - button "" [ref=e23] [cursor=pointer]:
+            - generic [ref=e24]: 
+          - generic [ref=e25]:
+            - button "" [ref=e26] [cursor=pointer]:
+              - generic [ref=e27]: 
+            - text: 
+          - generic [ref=e28]:
+            - button "AD admin Учитель" [ref=e29] [cursor=pointer]:
+              - generic [ref=e30]: AD
+              - text: admin
+              - generic [ref=e31]: Учитель
+            - text:  
+  - generic [ref=e34]:
+    - generic [ref=e36]:
+      - generic [ref=e37]:
+        - generic [ref=e38]:
+          - heading "Test Task" [level=3] [ref=e39]
+          - generic [ref=e40]: Python
+        - generic [ref=e41]:
+          - link "Изменить" [ref=e42] [cursor=pointer]:
+            - /url: /tasks/2/edit/
+          - link "Тест-кейсы" [ref=e43] [cursor=pointer]:
+            - /url: /tasks/2/test-cases/
+          - button "Удалить" [ref=e45] [cursor=pointer]
+      - paragraph [ref=e47]: Desc
+      - generic [ref=e48]:
+        - generic [ref=e49]:
+          - generic [ref=e50]: 
+          - text: "Дедлайн:"
+          - strong [ref=e51]: 01.06.2026 02:40
+        - generic [ref=e52]:
+          - generic [ref=e53]: 
+          - text: "Группа: Test Group"
+        - generic [ref=e54]:
+          - generic [ref=e55]: 
+          - text: "Макс. балл: 100"
+        - generic [ref=e57]:
+          - generic [ref=e58]: 
+          - text: Пересдача разрешена
+    - generic [ref=e59]:
+      - strong [ref=e61]: Сдачи (0)
+      - table [ref=e63]:
+        - rowgroup [ref=e64]:
+          - row "Студент Попытка Статус Балл Дата" [ref=e65]:
+            - columnheader "Студент" [ref=e66]
+            - columnheader "Попытка" [ref=e67]
+            - columnheader "Статус" [ref=e68]
+            - columnheader "Балл" [ref=e69]
+            - columnheader "Дата" [ref=e70]
+            - columnheader [ref=e71]
+        - rowgroup [ref=e72]:
+          - row "Нет сдач" [ref=e73]:
+            - cell "Нет сдач" [ref=e74]

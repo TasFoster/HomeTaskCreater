@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Панель учителя{% endblock %}
+{% block content %}
+<h2 class="mb-4">Добро пожаловать, {{ user.get_full_name|default:user.username }}!</h2>
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white shadow-sm">
+            <div class="card-body">
+                <div class="fs-1 fw-bold">{{ groups|length }}</div>
+                <div>Групп</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card {% if pending_count > 0 %}bg-warning text-dark{% else %}bg-success text-white{% endif %} shadow-sm">
+            <div class="card-body">
+                <div class="fs-1 fw-bold">{{ pending_count }}</div>
+                <div>Ожидают проверки</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <a href="{% url 'task_create' %}" class="card bg-light text-decoration-none shadow-sm">
+            <div class="card-body text-center text-dark">
+                <i class="bi bi-plus-circle-fill fs-1"></i>
+                <div>Создать задание</div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-3">
+        <a href="{% url 'exam_create' %}" class="card bg-light text-decoration-none shadow-sm">
+            <div class="card-body text-center text-dark">
+                <i class="bi bi-clipboard-plus-fill fs-1"></i>
+                <div>Создать экзамен</div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header"><strong><i class="bi bi-exclamation-circle"></i> Ожидают проверки</strong></div>
+            <div class="list-group list-group-flush">
+                {% for sub in pending_subs %}
+                <a href="{% url 'submission_review' sub.pk %}" class="list-group-item list-group-item-action">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <strong>{{ sub.student.get_full_name|default:sub.student.username }}</strong>
+                            <span class="text-muted ms-2">{{ sub.task.title }}</span>
+                        </div>
+                        <small class="text-muted">{{ sub.submitted_at|date:"d.m H:i" }}</small>
+                    </div>
+                    <small class="badge bg-secondary">{{ sub.task.get_subject_display }}</small>
+                </a>
+                {% empty %}
+                <div class="list-group-item text-muted text-center py-3">Всё проверено!</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header"><strong><i class="bi bi-people"></i> Мои группы</strong></div>
+            <div class="list-group list-group-flush">
+                {% for group in groups %}
+                <div class="list-group-item d-flex justify-content-between align-items-center">
+                    <div>
+                        <a href="{% url 'group_detail' group.pk %}" class="text-decoration-none fw-semibold">{{ group.name }}</a>
+                        <span class="badge bg-light text-dark ms-2">{{ group.student_count }} студентов</span>
+                    </div>
+                    <div class="d-flex gap-1">
+                        <a href="{% url 'group_stats' group.pk %}" class="btn btn-outline-info btn-sm">Статистика</a>
+                        <a href="{% url 'export_group_stats' group.pk %}" class="btn btn-outline-success btn-sm"><i class="bi bi-file-earmark-excel"></i></a>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="list-group-item text-muted text-center"><a href="{% url 'group_create' %}">Создать первую группу</a></div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

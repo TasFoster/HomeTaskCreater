@@ -1,0 +1,107 @@
+{% extends "Accounts/index.html" %}
+{% block title %}Вход — HomeTask{% endblock %}
+
+{% block form %}
+<h5 style="font-family: var(--font-head); font-weight: 700; font-size: 1.1rem; margin-bottom: 1.25rem; color: var(--text-primary);">
+    Вход в систему
+</h5>
+
+<form method="post" id="login-form">
+    {% csrf_token %}
+    {% for field in form %}
+    <div class="f-group">
+        <label class="f-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+        <input
+            class="f-input"
+            type="{{ field.field.widget.input_type }}"
+            name="{{ field.html_name }}"
+            id="{{ field.id_for_label }}"
+            {% if field.value %}value="{{ field.value }}"{% endif %}
+            autocomplete="{% if field.html_name == 'password' %}current-password{% else %}username{% endif %}"
+        >
+        {% if field.errors %}
+        <div class="f-error">{{ field.errors.0 }}</div>
+        {% endif %}
+    </div>
+    {% endfor %}
+    <button class="btn-auth" type="submit">Войти</button>
+</form>
+
+<div class="auth-sep">или</div>
+<div class="auth-alt">
+    Нет аккаунта? <a href="{% url 'register' %}">Зарегистрироваться</a>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+    const STORAGE_KEY = 'ht_accounts';
+    const SWITCH_KEY  = 'ht_switch_to';
+
+    function getAccounts() {
+        try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+        catch { return []; }
+    }
+
+    function initSavedAccountsStrip() {
+        const accounts = getAccounts();
+        if (!accounts.length) return;
+
+        const strip = document.getElementById('saved-accounts-strip');
+        const list  = document.getElementById('strip-list');
+        strip.style.display = 'block';
+
+        list.innerHTML = accounts.map(a => `
+            <button class="strip-acct" onclick="prefillAccount('${escapeAttr(a.username)}')" title="${escapeAttr(a.username)}">
+                <div class="sa-ava">
+                    ${a.avatarUrl
+                        ? `<img src="${escapeAttr(a.avatarUrl)}" alt="">`
+                        : escapeHTML(a.username.slice(0,2).toUpperCase())}
+                </div>
+                <div class="sa-name">${escapeHTML(a.username)}</div>
+                <div class="sa-role" style="color: ${a.role === 'teacher' ? 'var(--accent-amber)' : 'var(--accent)'}">
+                    ${escapeHTML(a.roleDisplay || a.role)}
+                </div>
+            </button>
+        `).join('');
+    }
+
+    window.prefillAccount = function(username) {
+        const usernameInput = document.querySelector('#login-form [name="username"]');
+        const passwordInput = document.querySelector('#login-form [name="password"]');
+        if (usernameInput) usernameInput.value = username;
+        if (passwordInput) { passwordInput.value = ''; passwordInput.focus(); }
+    };
+
+    /* Handle programmatic switch: check localStorage for pending switch */
+    function handlePendingSwitch() {
+        const switchTo = localStorage.getItem(SWITCH_KEY);
+        if (switchTo) {
+            localStorage.removeItem(SWITCH_KEY);
+            prefillAccount(switchTo);
+        }
+    }
+
+    /* Handle ?u= query param (direct URL approach) */
+    function handleQueryPrefill() {
+        const params = new URLSearchParams(window.location.search);
+        const u = params.get('u');
+        if (u) prefillAccount(decodeURIComponent(u));
+    }
+
+    function escapeHTML(str) {
+        return String(str).replace(/[&<>"']/g, m =>
+            ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+
+    function escapeAttr(str) {
+        return String(str).replace(/"/g, '&quot;');
+    }
+
+    initSavedAccountsStrip();
+    handlePendingSwitch();
+    handleQueryPrefill();
+})();
+</script>
+{% endblock %}

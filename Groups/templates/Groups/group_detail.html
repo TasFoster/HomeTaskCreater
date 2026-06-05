@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+{% block title %}{{ group.name }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2><i class="bi bi-people-fill"></i> {{ group.name }}</h2>
+        <p class="text-muted">{{ group.description }}</p>
+    </div>
+    {% if user.is_teacher %}
+    <div class="d-flex gap-2">
+        <a href="{% url 'group_edit' group.pk %}" class="btn btn-outline-secondary btn-sm">Изменить</a>
+        <a href="{% url 'group_stats' group.pk %}" class="btn btn-outline-info btn-sm"><i class="bi bi-bar-chart"></i> Статистика</a>
+        <a href="{% url 'export_group_stats' group.pk %}" class="btn btn-outline-success btn-sm"><i class="bi bi-file-earmark-excel"></i> Excel</a>
+        <form action="{% url 'group_delete' group.pk %}" method="post" onsubmit="return confirm('Удалить группу?')">
+            {% csrf_token %}
+            <button class="btn btn-outline-danger btn-sm">Удалить</button>
+        </form>
+    </div>
+    {% endif %}
+</div>
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <strong><i class="bi bi-person-lines-fill"></i> Студенты ({{ students|length }})</strong>
+                {% if user.is_teacher %}
+                <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#addStudentModal">
+                    <i class="bi bi-plus"></i> Добавить
+                </button>
+                {% endif %}
+            </div>
+            <div class="card-body p-0" id="student-list">
+                {% for student in students %}
+                <div class="d-flex align-items-center justify-content-between px-3 py-2 border-bottom" id="student-{{ student.pk }}">
+                    <div>
+                        <i class="bi bi-person-circle text-muted"></i>
+                        <span class="ms-1">{{ student.get_full_name|default:student.username }}</span>
+                        <small class="text-muted ms-1">@{{ student.username }}</small>
+                    </div>
+                    {% if user.is_teacher %}
+                    <button class="btn btn-sm btn-outline-danger" onclick="removeStudent({{ student.pk }})">
+                        <i class="bi bi-x"></i>
+                    </button>
+                    {% endif %}
+                </div>
+                {% empty %}
+                <div class="text-center text-muted p-3">Нет студентов</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        {% if user.is_teacher %}
+        <div class="card shadow-sm mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <strong><i class="bi bi-megaphone"></i> Объявления</strong>
+                <a href="{% url 'announcement_create' group.pk %}" class="btn btn-sm btn-outline-primary">Добавить</a>
+            </div>
+            <div class="card-body">
+                {% for ann in announcements %}
+                <div class="border-bottom pb-2 mb-2">
+                    <div class="fw-semibold">{{ ann.title }}</div>
+                    <div class="small text-muted">{{ ann.text|truncatechars:150 }}</div>
+                    <div class="text-muted" style="font-size:0.75rem;">{{ ann.created_at|date:"d.m.Y H:i" }}</div>
+                </div>
+                {% empty %}
+                <span class="text-muted">Объявлений нет</span>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <strong><i class="bi bi-folder2-open"></i> Материалы</strong>
+                {% if user.is_teacher %}
+                <a href="{% url 'resource_upload' group.pk %}" class="btn btn-sm btn-outline-primary">Загрузить</a>
+                {% endif %}
+            </div>
+            <div class="list-group list-group-flush">
+                {% for res in resources %}
+                <a href="{{ res.file.url }}" class="list-group-item list-group-item-action" target="_blank">
+                    <i class="bi bi-file-earmark"></i> {{ res.title }}
+                    <small class="text-muted ms-2">{{ res.created_at|date:"d.m.Y" }}</small>
+                </a>
+                {% empty %}
+                <div class="list-group-item text-muted">Материалов нет</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="card shadow-sm">
+                    <div class="card-header"><strong><i class="bi bi-file-code"></i> Последние задания</strong></div>
+                    <div class="list-group list-group-flush">
+                        {% for task in tasks %}
+                        <a href="{% url 'task_detail' task.pk %}" class="list-group-item list-group-item-action">
+                            <span class="badge bg-secondary me-1">{{ task.get_subject_display }}</span>{{ task.title }}
+                        </a>
+                        {% empty %}
+                        <div class="list-group-item text-muted">Заданий нет</div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card shadow-sm">
+                    <div class="card-header"><strong><i class="bi bi-clipboard-check"></i> Активные экзамены</strong></div>
+                    <div class="list-group list-group-flush">
+                        {% for exam in exams %}
+                        <a href="{% url 'exam_detail' exam.pk %}" class="list-group-item list-group-item-action">{{ exam.title }}</a>
+                        {% empty %}
+                        <div class="list-group-item text-muted">Экзаменов нет</div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if user.is_teacher %}
+<div class="modal fade" id="addStudentModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Добавить студента</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">Имя пользователя студента</label>
+                    <input type="text" class="form-control" id="student-username-input" placeholder="username">
+                </div>
+                <div id="add-student-error" class="text-danger small"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button type="button" class="btn btn-primary" onclick="addStudent()">Добавить</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+const groupPk = {{ group.pk }};
+const csrfToken = '{{ csrf_token }}';
+
+function addStudent() {
+    const username = document.getElementById('student-username-input').value.trim();
+    if (!username) return;
+    fetch(`/groups/api/${groupPk}/add-student/`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', 'X-CSRFToken': csrfToken},
+        body: JSON.stringify({username})
+    }).then(r => r.json()).then(data => {
+        if (data.error) {
+            document.getElementById('add-student-error').textContent = data.error;
+            return;
+        }
+        const list = document.getElementById('student-list');
+        const firstEmpty = list.querySelector('.text-muted');
+        if (firstEmpty) firstEmpty.remove();
+        const div = document.createElement('div');
+        div.id = `student-${data.student_id}`;
+        div.className = 'd-flex align-items-center justify-content-between px-3 py-2 border-bottom';
+        div.innerHTML = `<div><i class="bi bi-person-circle text-muted"></i><span class="ms-1">${data.student_name}</span><small class="text-muted ms-1">@${data.student_username}</small></div>
+            <button class="btn btn-sm btn-outline-danger" onclick="removeStudent(${data.student_id})"><i class="bi bi-x"></i></button>`;
+        list.appendChild(div);
+        bootstrap.Modal.getInstance(document.getElementById('addStudentModal')).hide();
+        document.getElementById('student-username-input').value = '';
+        document.getElementById('add-student-error').textContent = '';
+    });
+}
+
+function removeStudent(studentId) {
+    if (!confirm('Удалить студента из группы?')) return;
+    fetch(`/groups/api/${groupPk}/remove-student/`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', 'X-CSRFToken': csrfToken},
+        body: JSON.stringify({student_id: studentId})
+    }).then(r => r.json()).then(data => {
+        if (data.status === 'ok') {
+            document.getElementById(`student-${studentId}`).remove();
+        }
+    });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+{% block title %}{{ exam.title }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2>{{ exam.title }}</h2>
+        <span class="text-muted">{{ exam.group.name }}</span>
+        {% if not exam.is_active %}<span class="badge bg-secondary ms-2">Неактивен</span>{% endif %}
+    </div>
+    {% if user.is_teacher %}
+    <div class="d-flex gap-2">
+        <a href="{% url 'exam_edit' exam.pk %}" class="btn btn-outline-secondary btn-sm">Изменить</a>
+        <form action="{% url 'exam_delete' exam.pk %}" method="post" onsubmit="return confirm('Удалить экзамен?')">
+            {% csrf_token %}
+            <button class="btn btn-outline-danger btn-sm">Удалить</button>
+        </form>
+    </div>
+    {% endif %}
+</div>
+
+{% if user.is_teacher %}
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <strong>Вопросы ({{ questions|length }})</strong>
+                <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addQuestionModal">
+                    <i class="bi bi-plus"></i> Добавить вопрос
+                </button>
+            </div>
+            <div class="list-group list-group-flush" id="questions-list">
+                {% for q in questions %}
+                <div class="list-group-item" id="question-{{ q.pk }}">
+                    <div class="d-flex justify-content-between">
+                        <strong>{{ forloop.counter }}. {{ q.text }}</strong>
+                        <button class="btn btn-sm btn-outline-danger" onclick="deleteQuestion({{ q.pk }})"><i class="bi bi-trash"></i></button>
+                    </div>
+                    <ul class="mt-1 mb-0">
+                        {% for choice in q.choices.all %}
+                        <li class="{% if choice.is_correct %}text-success fw-semibold{% else %}text-muted{% endif %}">
+                            {{ choice.text }} {% if choice.is_correct %}<i class="bi bi-check-lg"></i>{% endif %}
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% empty %}
+                <div id="no-questions" class="list-group-item text-muted text-center py-3">
+                    Вопросов нет. Добавьте первый!
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card shadow-sm mb-3">
+            <div class="card-header"><strong>Параметры</strong></div>
+            <div class="card-body small">
+                <div><i class="bi bi-clock"></i> Время: {% if exam.time_limit %}{{ exam.time_limit }} мин{% else %}Не ограничено{% endif %}</div>
+                <div><i class="bi bi-arrow-repeat"></i> Попыток: {{ exam.max_attempts }}</div>
+                <div><i class="bi bi-toggle-on"></i> Статус: {% if exam.is_active %}Активен{% else %}Неактивен{% endif %}</div>
+            </div>
+        </div>
+        <div class="card shadow-sm">
+            <div class="card-header"><strong>Результаты</strong></div>
+            <div class="list-group list-group-flush">
+                {% for r in results %}
+                <a href="{% url 'exam_result' exam.pk r.pk %}" class="list-group-item list-group-item-action">
+                    <div class="d-flex justify-content-between">
+                        <span>{{ r.student.get_full_name|default:r.student.username }}</span>
+                        <span class="badge {% if r.percentage >= 70 %}bg-success{% elif r.percentage >= 40 %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+                            {{ r.score }}/{{ r.total }} ({{ r.percentage }}%)
+                        </span>
+                    </div>
+                    <small class="text-muted">Попытка #{{ r.attempt_number }} | {{ r.taken_at|date:"d.m.Y H:i" }}</small>
+                </a>
+                {% empty %}
+                <div class="list-group-item text-muted text-center">Результатов нет</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="addQuestionModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Добавить вопрос</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Текст вопроса</label>
+                    <textarea class="form-control" id="q-text" rows="2"></textarea>
+                </div>
+                <label class="form-label fw-semibold">Варианты ответов</label>
+                <div id="choices-container">
+                    {% for i in "1234" %}
+                    <div class="input-group mb-2">
+                        <div class="input-group-text">
+                            <input type="checkbox" class="form-check-input choice-correct" title="Правильный">
+                        </div>
+                        <input type="text" class="form-control choice-text" placeholder="Вариант {{ forloop.counter }}">
+                    </div>
+                    {% endfor %}
+                </div>
+                <button class="btn btn-sm btn-outline-secondary" onclick="addChoiceRow()"><i class="bi bi-plus"></i> Ещё вариант</button>
+                <div id="q-error" class="text-danger small mt-2"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button type="button" class="btn btn-primary" onclick="saveQuestion()">Добавить</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% else %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-body text-center p-4">
+                {% if exam.description %}<p>{{ exam.description }}</p>{% endif %}
+                <div class="row g-3 mb-3">
+                    <div class="col-4"><div class="bg-light rounded p-2"><div class="fs-4 fw-bold">{{ exam.questions.count }}</div><small>вопросов</small></div></div>
+                    <div class="col-4"><div class="bg-light rounded p-2"><div class="fs-4 fw-bold">{% if exam.time_limit %}{{ exam.time_limit }}м{% else %}∞{% endif %}</div><small>время</small></div></div>
+                    <div class="col-4"><div class="bg-light rounded p-2"><div class="fs-4 fw-bold">{{ attempt_count }}/{{ exam.max_attempts }}</div><small>попыток</small></div></div>
+                </div>
+                {% if last_result %}
+                <div class="alert alert-info">Последний результат: {{ last_result.score }}/{{ last_result.total }} ({{ last_result.percentage }}%)
+                    <a href="{% url 'exam_result' exam.pk last_result.pk %}" class="btn btn-sm btn-outline-info ms-2">Подробнее</a>
+                </div>
+                {% endif %}
+                {% if can_take %}
+                <a href="{% url 'exam_take' exam.pk %}" class="btn btn-success btn-lg"><i class="bi bi-play-fill"></i> Начать экзамен</a>
+                {% else %}
+                <div class="alert alert-secondary">Использованы все попытки ({{ exam.max_attempts }}/{{ exam.max_attempts }})</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if user.is_teacher %}
+<script>
+const examPk = {{ exam.pk }};
+const csrfToken = '{{ csrf_token }}';
+let questionCount = {{ questions|length }};
+
+function addChoiceRow() {
+    const container = document.getElementById('choices-container');
+    const div = document.createElement('div');
+    div.className = 'input-group mb-2';
+    div.innerHTML = `<div class="input-group-text"><input type="checkbox" class="form-check-input choice-correct" title="Правильный"></div>
+        <input type="text" class="form-control choice-text" placeholder="Вариант">`;
+    container.appendChild(div);
+}
+
+function saveQuestion() {
+    const text = document.getElementById('q-text').value.trim();
+    const choiceTexts = document.querySelectorAll('.choice-text');
+    const choiceCorrects = document.querySelectorAll('.choice-correct');
+    const choices = [];
+    choiceTexts.forEach((inp, i) => {
+        if (inp.value.trim()) choices.push({text: inp.value.trim(), is_correct: choiceCorrects[i].checked});
+    });
+    if (!text) { document.getElementById('q-error').textContent = 'Введите текст вопроса'; return; }
+    if (choices.length < 2) { document.getElementById('q-error').textContent = 'Минимум 2 варианта ответа'; return; }
+    if (!choices.some(c => c.is_correct)) { document.getElementById('q-error').textContent = 'Отметьте хотя бы один правильный ответ'; return; }
+
+    fetch(`/exams/api/${examPk}/add-question/`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', 'X-CSRFToken': csrfToken},
+        body: JSON.stringify({text, choices})
+    }).then(r => r.json()).then(data => {
+        if (data.error) { document.getElementById('q-error').textContent = data.error; return; }
+        const noQ = document.getElementById('no-questions');
+        if (noQ) noQ.remove();
+        questionCount++;
+        const list = document.getElementById('questions-list');
+        const div = document.createElement('div');
+        div.id = `question-${data.id}`;
+        div.className = 'list-group-item';
+        let choicesHtml = data.choices.map(c => `<li class="${c.is_correct ? 'text-success fw-semibold' : 'text-muted'}">${c.text} ${c.is_correct ? '<i class="bi bi-check-lg"></i>' : ''}</li>`).join('');
+        div.innerHTML = `<div class="d-flex justify-content-between"><strong>${questionCount}. ${data.text}</strong>
+            <button class="btn btn-sm btn-outline-danger" onclick="deleteQuestion(${data.id})"><i class="bi bi-trash"></i></button></div>
+            <ul class="mt-1 mb-0">${choicesHtml}</ul>`;
+        list.appendChild(div);
+        bootstrap.Modal.getInstance(document.getElementById('addQuestionModal')).hide();
+        document.getElementById('q-text').value = '';
+        document.querySelectorAll('.choice-text').forEach(i => i.value = '');
+        document.querySelectorAll('.choice-correct').forEach(i => i.checked = false);
+        document.getElementById('q-error').textContent = '';
+    });
+}
+
+function deleteQuestion(qPk) {
+    if (!confirm('Удалить вопрос?')) return;
+    fetch(`/exams/api/question/${qPk}/delete/`, {
+        method: 'POST',
+        headers: {'X-CSRFToken': csrfToken}
+    }).then(r => r.json()).then(data => {
+        if (data.status === 'ok') {
+            document.getElementById(`question-${qPk}`).remove();
+            questionCount--;
+        }
+    });
+}
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,26 @@
+- generic [ref=e2]:
+  - generic [ref=e3]:
+    - generic [ref=e5]: 
+    - generic [ref=e6]: HomeTask
+    - generic [ref=e7]: ТОП Академия · IT Образование
+  - generic [ref=e8]:
+    - generic [ref=e9]:
+      - generic [ref=e10]: Быстрый вход
+      - button "AD admin Учитель" [ref=e12] [cursor=pointer]:
+        - generic [ref=e13]: AD
+        - generic [ref=e14]: admin
+        - generic [ref=e15]: Учитель
+    - heading "Вход в систему" [level=5] [ref=e16]
+    - generic [ref=e17]:
+      - generic [ref=e18]:
+        - generic [ref=e19]: Имя пользователя
+        - textbox "Имя пользователя" [ref=e20]
+      - generic [ref=e21]:
+        - generic [ref=e22]: Пароль
+        - textbox "Пароль" [ref=e23]
+      - button "Войти" [ref=e24] [cursor=pointer]
+    - generic [ref=e25]: или
+    - generic [ref=e26]:
+      - text: Нет аккаунта?
+      - link "Зарегистрироваться" [ref=e27] [cursor=pointer]:
+        - /url: /accounts/register/

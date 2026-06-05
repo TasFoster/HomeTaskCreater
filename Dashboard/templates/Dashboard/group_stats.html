@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Статистика — {{ group.name }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Статистика: {{ group.name }}</h2>
+    <div class="d-flex gap-2">
+        <a href="{% url 'export_group_stats' group.pk %}" class="btn btn-outline-success"><i class="bi bi-file-earmark-excel"></i> Скачать Excel</a>
+        <a href="{% url 'group_detail' group.pk %}" class="btn btn-outline-secondary">← Группа</a>
+    </div>
+</div>
+{% if table %}
+<div class="table-responsive">
+    <table class="table table-bordered table-hover table-sm">
+        <thead class="table-dark">
+            <tr>
+                <th class="sticky-left" style="min-width:140px">Студент</th>
+                {% for task in tasks %}
+                <th class="text-center" style="min-width:120px">
+                    <small>{{ task.title|truncatechars:20 }}</small><br>
+                    <span class="badge bg-secondary">{{ task.get_subject_display }}</span>
+                </th>
+                {% endfor %}
+                <th class="text-center">Ср. экзамен</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in table %}
+            <tr>
+                <td>
+                    <a href="{% url 'student_stats' row.student.pk %}" class="text-decoration-none">
+                        {{ row.student.get_full_name|default:row.student.username }}
+                    </a>
+                </td>
+                {% for sub in row.submissions %}
+                <td class="text-center">
+                    {% if sub %}
+                    <span class="badge {% if sub.status == 'accepted' %}bg-success{% elif sub.status == 'rejected' %}bg-danger{% else %}bg-warning text-dark{% endif %}">
+                        {% if sub.score is not None %}{{ sub.score }}{% else %}{{ sub.get_status_display }}{% endif %}
+                    </span>
+                    {% else %}
+                    <span class="text-muted">—</span>
+                    {% endif %}
+                </td>
+                {% endfor %}
+                <td class="text-center">{% if row.exam_avg %}{{ row.exam_avg }}{% else %}—{% endif %}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="text-center text-muted py-5">Студентов или заданий нет</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Мой кабинет{% endblock %}
+{% block content %}
+<h2 class="mb-4">Добро пожаловать, {{ user.get_full_name|default:user.username }}!</h2>
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card {% if overdue_count > 0 %}bg-danger text-white{% else %}bg-warning text-dark{% endif %} shadow-sm">
+            <div class="card-body">
+                <div class="fs-1 fw-bold">{{ pending_tasks|length }}</div>
+                <div>Заданий на сдачу</div>
+                {% if overdue_count > 0 %}<small>из них {{ overdue_count }} просрочено</small>{% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-primary text-white shadow-sm">
+            <div class="card-body">
+                <div class="fs-1 fw-bold">{{ recent_results|length }}</div>
+                <div>Последних результатов</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header"><strong><i class="bi bi-file-earmark-code"></i> Задания на сдачу</strong></div>
+            <div class="list-group list-group-flush">
+                {% for task in pending_tasks %}
+                {% with now=request.resolver_match %}
+                <a href="{% url 'task_detail' task.pk %}" class="list-group-item list-group-item-action">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <span class="badge bg-secondary me-1">{{ task.get_subject_display }}</span>
+                            {{ task.title }}
+                        </div>
+                        <small class="text-muted">{{ task.deadline|date:"d.m H:i" }}</small>
+                    </div>
+                    <small class="text-muted">{{ task.group.name }}</small>
+                </a>
+                {% endwith %}
+                {% empty %}
+                <div class="list-group-item text-success text-center py-3"><i class="bi bi-check-all"></i> Все задания сданы!</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header"><strong><i class="bi bi-clock-history"></i> Последние сдачи</strong></div>
+            <div class="list-group list-group-flush">
+                {% for sub in recent_subs %}
+                <a href="{% url 'submission_detail' sub.pk %}" class="list-group-item list-group-item-action">
+                    <div class="d-flex justify-content-between">
+                        <span>{{ sub.task.title }}</span>
+                        <span class="badge {% if sub.status == 'accepted' %}bg-success{% elif sub.status == 'rejected' %}bg-danger{% else %}bg-warning text-dark{% endif %}">
+                            {{ sub.get_status_display }}
+                        </span>
+                    </div>
+                    {% if sub.score is not None %}<small class="text-muted">Балл: {{ sub.score }}/{{ sub.task.max_score }}</small>{% endif %}
+                </a>
+                {% empty %}
+                <div class="list-group-item text-muted text-center">Нет сдач</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-header"><strong><i class="bi bi-clipboard-check"></i> Результаты экзаменов</strong></div>
+            <div class="list-group list-group-flush">
+                {% for result in recent_results %}
+                <a href="{% url 'exam_result' result.exam.pk result.pk %}" class="list-group-item list-group-item-action">
+                    <div class="d-flex justify-content-between">
+                        <span>{{ result.exam.title }}</span>
+                        <span class="badge {% if result.percentage >= 70 %}bg-success{% elif result.percentage >= 40 %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+                            {{ result.score }}/{{ result.total }} ({{ result.percentage }}%)
+                        </span>
+                    </div>
+                    <small class="text-muted">{{ result.taken_at|date:"d.m.Y" }}</small>
+                </a>
+                {% empty %}
+                <div class="list-group-item text-muted text-center">Экзаменов нет</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

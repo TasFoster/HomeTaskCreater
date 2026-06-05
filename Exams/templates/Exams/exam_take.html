@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Экзамен: {{ exam.title }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="d-flex justify-content-between align-items-center mb-3 sticky-top bg-white py-2 border-bottom">
+            <h3>{{ exam.title }}</h3>
+            {% if exam.time_limit %}
+            <div class="text-center">
+                <div class="fs-3 fw-bold text-danger" id="timer">--:--</div>
+                <small class="text-muted">осталось</small>
+            </div>
+            {% endif %}
+        </div>
+        <form method="post" id="exam-form">
+            {% csrf_token %}
+            {% for question in questions %}
+            <div class="card shadow-sm mb-3">
+                <div class="card-body">
+                    <p class="fw-semibold mb-3">{{ forloop.counter }}. {{ question.text }}</p>
+                    <div>
+                        {% for choice in question.choices.all %}
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="radio" name="question_{{ question.pk }}" value="{{ choice.pk }}" id="choice-{{ choice.pk }}" required>
+                            <label class="form-check-label" for="choice-{{ choice.pk }}">{{ choice.text }}</label>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+            <div class="d-flex gap-2 mt-3">
+                <button class="btn btn-success btn-lg" type="submit" onclick="return confirm('Завершить экзамен? Ответы изменить будет нельзя.')">
+                    <i class="bi bi-check-circle-fill"></i> Завершить экзамен
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if exam.time_limit %}
+<script>
+const examId = {{ exam.pk }};
+const timeLimitSeconds = {{ exam.time_limit }} * 60;
+const storageKey = `exam_start_${examId}`;
+
+let startTime = parseInt(localStorage.getItem(storageKey));
+if (!startTime) {
+    startTime = Date.now();
+    localStorage.setItem(storageKey, startTime);
+}
+
+function updateTimer() {
+    const elapsed = Math.floor((Date.now() - startTime) / 1000);
+    const remaining = timeLimitSeconds - elapsed;
+    if (remaining <= 0) {
+        document.getElementById('timer').textContent = '00:00';
+        localStorage.removeItem(storageKey);
+        document.getElementById('exam-form').submit();
+        return;
+    }
+    const m = Math.floor(remaining / 60).toString().padStart(2, '0');
+    const s = (remaining % 60).toString().padStart(2, '0');
+    document.getElementById('timer').textContent = `${m}:${s}`;
+    if (remaining <= 60) document.getElementById('timer').classList.add('text-danger');
+}
+
+updateTimer();
+setInterval(updateTimer, 1000);
+</script>
+{% endif %}
+{% endblock %}

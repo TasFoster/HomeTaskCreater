@@ -1,0 +1,48 @@
+- generic [active] [ref=e1]:
+  - navigation [ref=e2]:
+    - generic [ref=e3]:
+      - link " HomeTask beta" [ref=e4] [cursor=pointer]:
+        - /url: /
+        - generic [ref=e6]: 
+        - text: HomeTask
+        - generic [ref=e7]: beta
+      - generic [ref=e8]:
+        - list [ref=e9]:
+          - listitem [ref=e10]:
+            - link " Мои группы" [ref=e11] [cursor=pointer]:
+              - /url: /groups/
+              - generic [ref=e12]: 
+              - text: Мои группы
+          - listitem [ref=e13]:
+            - link " Задания" [ref=e14] [cursor=pointer]:
+              - /url: /tasks/
+              - generic [ref=e15]: 
+              - text: Задания
+          - listitem [ref=e16]:
+            - link " Экзамены" [ref=e17] [cursor=pointer]:
+              - /url: /exams/
+              - generic [ref=e18]: 
+              - text: Экзамены
+        - generic [ref=e19]:
+          - generic [ref=e20]:
+            - generic: 
+            - searchbox "Поиск..." [ref=e21]
+          - button "" [ref=e23] [cursor=pointer]:
+            - generic [ref=e24]: 
+          - generic [ref=e25]:
+            - button "" [ref=e26] [cursor=pointer]:
+              - generic [ref=e27]: 
+            - text:  
+          - generic [ref=e28]:
+            - button "AN andrei Студент" [ref=e29] [cursor=pointer]:
+              - generic [ref=e30]: AN
+              - text: andrei
+              - generic [ref=e31]: Студент
+            - text:  
+  - generic [ref=e32]:
+    - heading " Экзамены" [level=2] [ref=e34]:
+      - generic [ref=e35]: 
+      - text: Экзамены
+    - generic [ref=e36]:
+      - generic [ref=e37]: 
+      - paragraph [ref=e38]: Экзаменов нет

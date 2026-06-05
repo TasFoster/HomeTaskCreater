@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Уведомления{% endblock %}
+{% block content %}
+<h2 class="mb-4"><i class="bi bi-bell-fill"></i> Уведомления</h2>
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        {% if notifications %}
+        <div class="list-group">
+            {% for notif in notifications %}
+            <div class="list-group-item {% if not notif.is_read %}list-group-item-primary{% endif %}">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <strong>{{ notif.title }}</strong>
+                        <p class="mb-0 small">{{ notif.text }}</p>
+                        {% if notif.url %}
+                        <a href="{{ notif.url }}" class="btn btn-sm btn-outline-primary mt-1">Перейти</a>
+                        {% endif %}
+                    </div>
+                    <small class="text-muted text-nowrap ms-3">{{ notif.created_at|date:"d.m.Y H:i" }}</small>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center text-muted py-5">
+            <i class="bi bi-bell-slash fs-1"></i>
+            <p class="mt-2">Уведомлений нет</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,81 @@
+- generic [active] [ref=e1]:
+  - navigation [ref=e2]:
+    - generic [ref=e3]:
+      - link " HomeTask beta" [ref=e4] [cursor=pointer]:
+        - /url: /
+        - generic [ref=e6]: 
+        - text: HomeTask
+        - generic [ref=e7]: beta
+      - generic [ref=e8]:
+        - list [ref=e9]:
+          - listitem [ref=e10]:
+            - link " Группы" [ref=e11] [cursor=pointer]:
+              - /url: /groups/
+              - generic [ref=e12]: 
+              - text: Группы
+          - listitem [ref=e13]:
+            - link " Задания" [ref=e14] [cursor=pointer]:
+              - /url: /tasks/
+              - generic [ref=e15]: 
+              - text: Задания
+          - listitem [ref=e16]:
+            - link " Экзамены" [ref=e17] [cursor=pointer]:
+              - /url: /exams/
+              - generic [ref=e18]: 
+              - text: Экзамены
+        - generic [ref=e19]:
+          - generic [ref=e20]:
+            - generic: 
+            - searchbox "Поиск..." [ref=e21]
+          - button "" [ref=e23] [cursor=pointer]:
+            - generic [ref=e24]: 
+          - generic [ref=e25]:
+            - button "" [ref=e26] [cursor=pointer]:
+              - generic [ref=e27]: 
+            - text: 
+          - generic [ref=e28]:
+            - button "AD admin Учитель" [ref=e29] [cursor=pointer]:
+              - generic [ref=e30]: AD
+              - text: admin
+              - generic [ref=e31]: Учитель
+            - text:  
+  - generic [ref=e32]:
+    - heading "Добро пожаловать, admin!" [level=2] [ref=e33]
+    - generic [ref=e34]:
+      - generic [ref=e37]:
+        - generic [ref=e38]: "1"
+        - generic [ref=e39]: Групп
+      - generic [ref=e42]:
+        - generic [ref=e43]: "0"
+        - generic [ref=e44]: Ожидают проверки
+      - link " Создать задание" [ref=e46] [cursor=pointer]:
+        - /url: /tasks/create/
+        - generic [ref=e47]:
+          - generic [ref=e48]: 
+          - generic [ref=e49]: Создать задание
+      - link " Создать экзамен" [ref=e51] [cursor=pointer]:
+        - /url: /exams/create/
+        - generic [ref=e52]:
+          - generic [ref=e53]: 
+          - generic [ref=e54]: Создать экзамен
+    - generic [ref=e55]:
+      - generic [ref=e57]:
+        - strong [ref=e59]:
+          - generic [ref=e60]: 
+          - text: Ожидают проверки
+        - generic [ref=e62]: Всё проверено!
+      - generic [ref=e64]:
+        - strong [ref=e66]:
+          - generic [ref=e67]: 
+          - text: Мои группы
+        - generic [ref=e69]:
+          - generic [ref=e70]:
+            - link "Test Group" [ref=e71] [cursor=pointer]:
+              - /url: /groups/2/
+            - generic [ref=e72]: 1 студентов
+          - generic [ref=e73]:
+            - link "Статистика" [ref=e74] [cursor=pointer]:
+              - /url: /group/2/stats/
+            - link "" [ref=e75] [cursor=pointer]:
+              - /url: /export/group/2/
+              - generic [ref=e76]: 

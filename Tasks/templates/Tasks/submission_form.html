@@ -1,0 +1,970 @@
+{% extends "base.html" %}
+{% block title %}{{ task.title }} — Решение{% endblock %}
+
+{% block container_class %}lc-outer{% endblock %}
+
+{% block styles %}
+<style>
+/* ===== LeetCode Layout ===== */
+/* form fills the outer flex container */
+.lc-outer > form {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+}
+
+.lc-outer {
+    padding: 0;
+    height: calc(100vh - var(--nav-h));
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Top toolbar */
+.lc-toolbar {
+    background: var(--bg-void);
+    border-bottom: 1px solid var(--border);
+    padding: 0 1rem;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+    z-index: 10;
+}
+
+.lc-toolbar .task-breadcrumb {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.lc-toolbar .task-breadcrumb a {
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: color 0.15s;
+}
+.lc-toolbar .task-breadcrumb a:hover { color: var(--accent); }
+.lc-toolbar .task-breadcrumb .sep { opacity: 0.4; }
+.lc-toolbar .task-breadcrumb .current { color: var(--text-secondary); }
+
+.lang-badge {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 0 10px;
+    height: 26px;
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    border: 1px solid;
+    flex-shrink: 0;
+}
+
+.btn-run {
+    height: 30px;
+    padding: 0 14px;
+    background: rgba(88,166,255,0.1);
+    border: 1px solid var(--accent-blue);
+    border-radius: 4px;
+    color: var(--accent-blue);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    transition: background 0.15s, box-shadow 0.15s;
+    text-transform: uppercase;
+    flex-shrink: 0;
+}
+.btn-run:hover { background: rgba(88,166,255,0.18); box-shadow: 0 0 10px rgba(88,166,255,0.2); }
+
+.btn-submit-lc {
+    height: 30px;
+    padding: 0 16px;
+    background: var(--accent);
+    border: none;
+    border-radius: 4px;
+    color: var(--bg-void);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    transition: background 0.15s, box-shadow 0.15s;
+    text-transform: uppercase;
+    flex-shrink: 0;
+}
+.btn-submit-lc:hover { background: #00efc0; box-shadow: 0 0 14px rgba(0,212,170,0.35); }
+
+.btn-cancel-lc {
+    height: 30px;
+    padding: 0 12px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+.btn-cancel-lc:hover { border-color: var(--text-secondary); color: var(--text-secondary); }
+
+/* ===== Main split ===== */
+.lc-body {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+    overflow: hidden;
+}
+
+/* ===== LEFT PANEL ===== */
+.lc-left {
+    width: 420px;
+    min-width: 300px;
+    max-width: 560px;
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-surface);
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.lc-tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-void);
+    flex-shrink: 0;
+}
+
+.lc-tab {
+    padding: 0 16px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: color 0.15s, border-color 0.15s;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    user-select: none;
+    gap: 5px;
+}
+.lc-tab.active { color: var(--text-primary); border-bottom-color: var(--accent); }
+.lc-tab:hover:not(.active) { color: var(--text-secondary); }
+
+.lc-left-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1.25rem;
+}
+
+.task-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+}
+
+.task-title {
+    font-family: var(--font-head);
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--text-primary);
+    margin-bottom: 0.75rem;
+    line-height: 1.3;
+}
+
+.task-desc {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    line-height: 1.75;
+    margin-bottom: 1rem;
+}
+
+.task-info-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 0.75rem;
+    background: var(--bg-elevated);
+    border-radius: 6px;
+    border: 1px solid var(--border-muted);
+    margin-bottom: 1rem;
+}
+
+.task-info-item { display: flex; flex-direction: column; gap: 2px; }
+.task-info-item .til {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+}
+.task-info-item .tiv {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.section-divider {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 1.25rem 0 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+}
+.section-divider::after { content: ''; flex: 1; height: 1px; background: var(--border-muted); }
+
+.hint-item {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--border-muted);
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    line-height: 1.55;
+    display: flex;
+    gap: 8px;
+}
+.hint-item::before {
+    content: '›';
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    color: var(--accent);
+    flex-shrink: 0;
+    line-height: 1.55;
+}
+.hint-item:last-child { border-bottom: none; }
+
+.snippet-card {
+    background: var(--bg-void);
+    border: 1px solid var(--border-muted);
+    border-radius: 6px;
+    margin-bottom: 6px;
+    overflow: hidden;
+    transition: border-color 0.15s;
+}
+.snippet-card:hover { border-color: rgba(0,212,170,0.3); }
+
+.snippet-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.45rem 0.75rem;
+    cursor: pointer;
+    user-select: none;
+}
+
+.snippet-name {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.snippet-insert-btn {
+    background: none;
+    border: 1px solid rgba(0,212,170,0.3);
+    border-radius: 3px;
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    padding: 2px 7px;
+    cursor: pointer;
+    transition: background 0.15s;
+    letter-spacing: 0.04em;
+}
+.snippet-insert-btn:hover { background: var(--accent-dim); }
+
+.snippet-preview {
+    padding: 0 0.75rem 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+    display: none;
+    white-space: pre;
+    overflow-x: auto;
+}
+.snippet-card.expanded .snippet-preview { display: block; }
+.snippet-card.expanded .snippet-name { color: var(--accent); }
+
+.section-divider { }
+
+.desc-textarea {
+    width: 100%;
+    background: var(--bg-void);
+    border: 1px solid var(--border-muted);
+    border-top: none;
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    padding: 0.6rem 0.75rem;
+    resize: none;
+    outline: none;
+    transition: border-color 0.15s;
+    line-height: 1.6;
+}
+.desc-textarea:focus { border-color: var(--accent); }
+
+/* ===== RIGHT PANEL ===== */
+.lc-right {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: var(--bg-void);
+    overflow: hidden;
+}
+
+.editor-header {
+    background: var(--bg-void);
+    border-bottom: 1px solid var(--border);
+    padding: 0 0.75rem;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+.editor-header .eh-label {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.file-btn {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    padding: 3px 9px;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s;
+    letter-spacing: 0.04em;
+}
+.file-btn:hover { border-color: var(--text-secondary); color: var(--text-secondary); }
+
+.file-name-display {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--accent);
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#monaco-container { flex: 1; min-height: 0; overflow: hidden; }
+
+.lc-resize {
+    width: 4px;
+    background: var(--border);
+    cursor: col-resize;
+    flex-shrink: 0;
+    transition: background 0.15s;
+}
+.lc-resize:hover, .lc-resize.dragging { background: var(--accent); }
+
+/* ===== Output panel ===== */
+.lc-output {
+    border-top: 1px solid var(--border);
+    background: var(--bg-void);
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    transition: height 0.2s ease;
+    overflow: hidden;
+}
+
+.output-header {
+    height: 34px;
+    padding: 0 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    cursor: pointer;
+    border-bottom: 1px solid var(--border-muted);
+    user-select: none;
+}
+.output-header .oh-label {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    flex: 1;
+}
+.output-header .oh-status { font-family: var(--font-mono); font-size: 0.7rem; }
+.oh-status.ok  { color: var(--accent); }
+.oh-status.err { color: var(--accent-red); }
+.oh-status.run { color: var(--accent-blue); }
+.output-header .oh-toggle { font-size: 0.75rem; color: var(--text-muted); transition: transform 0.2s; }
+.lc-output.collapsed .oh-toggle { transform: rotate(180deg); }
+
+.output-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    line-height: 1.65;
+    color: var(--text-secondary);
+}
+
+.output-resize {
+    height: 4px;
+    background: var(--border);
+    cursor: row-resize;
+    flex-shrink: 0;
+    transition: background 0.15s;
+}
+.output-resize:hover { background: var(--accent); }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+.spinner-lc {
+    display: inline-block;
+    width: 14px; height: 14px;
+    border: 2px solid rgba(88,166,255,0.3);
+    border-top-color: var(--accent-blue);
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+}
+
+@media (max-width: 768px) {
+    .lc-left { width: 0; min-width: 0; border: none; }
+    .lc-resize { display: none; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<form method="post" enctype="multipart/form-data" id="submit-form">
+{% csrf_token %}
+<textarea name="code" id="id_code" style="display:none"></textarea>
+<textarea name="description" id="id_description" style="display:none"></textarea>
+<input type="file" name="file" id="id_file" style="display:none" accept=".py,.cpp,.cs,.txt,.zip">
+
+<!-- ===== Top toolbar ===== -->
+<div class="lc-toolbar">
+    <div class="task-breadcrumb">
+        <a href="{% url 'task_list' %}">Задания</a>
+        <span class="sep">/</span>
+        <a href="{% url 'task_detail' task.pk %}">{{ task.title|truncatechars:28 }}</a>
+        <span class="sep">/</span>
+        <span class="current">Решение</span>
+    </div>
+    <span class="lang-badge
+        {% if task.subject == 'python' %}subj-python{% endif %}
+        {% if task.subject == 'cpp' %}subj-cpp{% endif %}
+        {% if task.subject == 'csharp' %}subj-csharp{% endif %}
+        {% if task.subject == 'django' %}subj-django{% endif %}
+        {% if task.subject == 'winforms' %}subj-winforms{% endif %}
+    "><i class="bi bi-code-slash"></i> {{ task.get_subject_display }}</span>
+    {% if task.auto_grade %}
+    <button type="button" class="btn-run" id="run-btn" onclick="runTests()">
+        <i class="bi bi-play-fill"></i> Run
+    </button>
+    {% endif %}
+    <a href="{% url 'task_detail' task.pk %}" class="btn-cancel-lc">Отмена</a>
+    <button type="submit" class="btn-submit-lc" id="submit-btn" onclick="syncEditor()">
+        <i class="bi bi-upload"></i> Submit
+    </button>
+</div>
+
+<!-- ===== Split body ===== -->
+<div class="lc-body">
+
+    <!-- LEFT PANEL -->
+    <div class="lc-left" id="lc-left">
+        <div class="lc-tabs">
+            <div class="lc-tab active" onclick="showTab('desc', this)"><i class="bi bi-file-text"></i> Задание</div>
+            <div class="lc-tab" onclick="showTab('hints', this)"><i class="bi bi-lightbulb"></i> Подсказки</div>
+            <div class="lc-tab" onclick="showTab('snippets', this)"><i class="bi bi-braces"></i> Сниппеты</div>
+        </div>
+
+        <!-- Tab: Description -->
+        <div class="lc-left-body" id="tab-desc">
+            <div class="task-meta">
+                <span class="badge
+                    {% if task.subject == 'python' %}subj-python{% endif %}
+                    {% if task.subject == 'cpp' %}subj-cpp{% endif %}
+                    {% if task.subject == 'csharp' %}subj-csharp{% endif %}
+                    {% if task.subject == 'django' %}subj-django{% endif %}
+                    {% if task.subject == 'winforms' %}subj-winforms{% endif %}
+                ">{{ task.get_subject_display }}</span>
+                {% if task.auto_grade %}<span class="badge bg-info">Автопроверка</span>{% endif %}
+                {% if task.allow_resubmit %}<span class="badge bg-secondary">Пересдача ✓</span>{% endif %}
+            </div>
+            <div class="task-title">{{ task.title }}</div>
+            <div class="task-desc">{{ task.description|linebreaks }}</div>
+            <div class="task-info-row">
+                <div class="task-info-item">
+                    <span class="til">Дедлайн</span>
+                    <span class="tiv">{{ task.deadline|date:"d.m.Y" }}<br>
+                        <span style="font-size:0.68rem;color:var(--text-muted)">{{ task.deadline|date:"H:i" }}</span>
+                    </span>
+                </div>
+                <div class="task-info-item">
+                    <span class="til">Макс. балл</span>
+                    <span class="tiv" style="color:var(--accent)">{{ task.max_score }}</span>
+                </div>
+                <div class="task-info-item">
+                    <span class="til">Группа</span>
+                    <span class="tiv">{{ task.group.name }}</span>
+                </div>
+                {% if task.auto_grade %}
+                <div class="task-info-item">
+                    <span class="til">Тест-кейсов</span>
+                    <span class="tiv">{{ task.test_cases.count }}</span>
+                </div>
+                {% endif %}
+            </div>
+            <div class="section-divider">Комментарий к решению</div>
+            <textarea class="desc-textarea" id="desc-input" rows="3"
+                placeholder="Необязательный комментарий..."></textarea>
+        </div>
+
+        <!-- Tab: Hints -->
+        <div class="lc-left-body" id="tab-hints" style="display:none">
+            <div class="section-divider">Полезные функции</div>
+            <div id="hints-list"></div>
+        </div>
+
+        <!-- Tab: Snippets -->
+        <div class="lc-left-body" id="tab-snippets" style="display:none">
+            <div class="section-divider">Вставить шаблон кода</div>
+            <div id="snippets-list"></div>
+        </div>
+    </div>
+
+    <!-- Resize handle -->
+    <div class="lc-resize" id="lc-resize"></div>
+
+    <!-- RIGHT PANEL -->
+    <div class="lc-right">
+        <div class="editor-header">
+            <span class="eh-label"><i class="bi bi-code-square" style="margin-right:4px"></i>Редактор</span>
+            <span style="font-family:var(--font-mono);font-size:0.66rem;color:var(--text-muted)" id="cursor-pos">Ln 1, Col 1</span>
+            <button class="file-btn" type="button" onclick="document.getElementById('id_file').click()">
+                <i class="bi bi-paperclip"></i> Прикрепить файл
+            </button>
+            <span class="file-name-display" id="file-name"></span>
+        </div>
+        <div id="monaco-container"></div>
+        <div class="output-resize" id="output-resize"></div>
+        <div class="lc-output" id="lc-output" style="height:180px">
+            <div class="output-header" onclick="toggleOutput()">
+                <span class="oh-label"><i class="bi bi-terminal" style="margin-right:5px"></i>Консоль</span>
+                <span class="oh-status" id="output-status"></span>
+                <i class="bi bi-chevron-down oh-toggle"></i>
+            </div>
+            <div class="output-body" id="output-body">
+                <span style="color:var(--text-muted)">// Нажмите Run для запуска тест-кейсов</span>
+            </div>
+        </div>
+    </div>
+</div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.44.0/min/vs/loader.min.js"></script>
+<script>
+const TASK_SUBJECT = "{{ task.subject }}";
+const TASK_PK      = {{ task.pk }};
+const AUTO_GRADE   = {{ task.auto_grade|yesno:"true,false" }};
+
+const LANG_MAP = { python:'python', cpp:'cpp', csharp:'csharp', django:'python', winforms:'csharp' };
+
+const STARTER = {
+    python:   '# Ваше решение\n\ndef solve():\n    # напишите код здесь\n    pass\n\nsolve()\n',
+    cpp:      '#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    // напишите код здесь\n    \n    return 0;\n}\n',
+    csharp:   'using System;\n\nclass Program {\n    static void Main() {\n        // напишите код здесь\n        \n    }\n}\n',
+    django:   '# Django решение\n# from django.shortcuts import render\n\ndef my_view(request):\n    # напишите код здесь\n    pass\n',
+    winforms: 'using System;\nusing System.Windows.Forms;\n\npublic class MainForm : Form {\n    public MainForm() {\n        this.Text = "My App";\n        this.Size = new System.Drawing.Size(800, 600);\n    }\n\n    [STAThread]\n    static void Main() => Application.Run(new MainForm());\n}\n',
+};
+
+const HINTS = {
+    python: [
+        'sorted(lst, key=lambda x: x[1]) — сортировка по ключу',
+        'enumerate(lst) — for i, v in enumerate(lst)',
+        'zip(a, b) — пары из двух списков',
+        'dict.get(key, default) — безопасное получение',
+        '" ".join(list) — объединить список строк',
+        'int(input()) — число; input().split() — несколько',
+        '[x*2 for x in lst if x > 0] — list comprehension',
+        'Counter(lst) — частота элементов',
+    ],
+    cpp: [
+        'sort(v.begin(), v.end()) — сортировка вектора',
+        '#include <algorithm> — sort, find, min, max',
+        'for (auto& x : v) — range-based for',
+        'to_string(n) / stoi(s) — конвертация',
+        'cout << fixed << setprecision(2)',
+        '#include <map> для map/unordered_map',
+        'v.push_back(x), v.size(), v.empty()',
+        '#include <string> для работы со строками',
+    ],
+    csharp: [
+        'Console.ReadLine() / int.Parse() — ввод',
+        'string.Split(" ") / string.Join(", ", arr)',
+        'Array.Sort(arr) / Array.Reverse(arr)',
+        'Math.Max(a,b), Math.Min(a,b), Math.Abs(x)',
+        'List<T> list = new List<T>(); list.Add(x)',
+        'foreach (var item in list) — итерация',
+        'list.Where(x => x > 0).Select(x => x*2).ToList()',
+        'string.IsNullOrEmpty(s), s.Trim(), s.ToLower()',
+    ],
+    django: [
+        'Model.objects.filter(field=value) — фильтрация queryset',
+        'Model.objects.get_or_create(field=value)',
+        'request.user.is_authenticated — проверка авторизации',
+        'url-тег: url "name" — генерация URL в шаблоне',
+        'фильтр: variable|default:"N/A" — значение по умолч.',
+        'for item in items / empty / endfor — итерация',
+        'render(request, "template.html", context)',
+        'get_object_or_404(Model, pk=pk) — или 404',
+    ],
+    winforms: [
+        'Control.Invoke(() => ...) — UI из другого потока',
+        'MessageBox.Show("text", "title", YesNo)',
+        'try { } catch (Exception ex) { MessageBox.Show(ex.Message); }',
+        'textBox.Text = value.ToString()',
+        'button.Enabled = false/true',
+        'this.Close() / Application.Exit()',
+        'new Thread(() => { }).Start() — фоновый поток',
+        'timer.Interval = 1000; timer.Start()',
+    ],
+};
+
+const SNIPPETS = {
+    python: [
+        { name: 'Шаблон функции',    code: 'def solve(data):\n    result = []\n    # ваш код\n    return result\n\nsolve([])' },
+        { name: 'Чтение нескольких', code: 'n = int(input())\nnums = list(map(int, input().split()))\nprint(nums)' },
+        { name: 'Цикл + список',     code: 'result = []\nfor i in range(n):\n    result.append(i * 2)\nprint(*result)' },
+        { name: 'Counter',           code: 'from collections import Counter\nnums = [1, 2, 2, 3, 3, 3]\ncounts = Counter(nums)\nprint(counts.most_common(3))' },
+        { name: 'Класс',             code: 'class Solution:\n    def __init__(self):\n        self.data = []\n\n    def solve(self, n):\n        return 0\n\nsol = Solution()\nprint(sol.solve(5))' },
+    ],
+    cpp: [
+        { name: 'Шаблон main',     code: '#include <iostream>\n#include <vector>\n#include <algorithm>\nusing namespace std;\n\nint main() {\n    ios_base::sync_with_stdio(false);\n    cin.tie(NULL);\n    int n; cin >> n;\n    return 0;\n}' },
+        { name: 'Вектор + ввод',   code: 'int n; cin >> n;\nvector<int> v(n);\nfor (int i = 0; i < n; i++) cin >> v[i];\nsort(v.begin(), v.end());' },
+        { name: 'Вывод вектора',   code: 'for (size_t i = 0; i < v.size(); i++) {\n    if (i) cout << " ";\n    cout << v[i];\n}\ncout << endl;' },
+        { name: 'Функция',         code: 'int solve(vector<int>& nums) {\n    int result = 0;\n    for (auto& x : nums) result += x;\n    return result;\n}' },
+        { name: 'unordered_map',   code: '#include <unordered_map>\nunordered_map<int,int> freq;\nfor (auto& x : v) freq[x]++;\nfor (auto& [k, cnt] : freq)\n    cout << k << ": " << cnt << "\\n";' },
+    ],
+    csharp: [
+        { name: 'Шаблон Program',  code: 'using System;\nusing System.Linq;\n\nclass Program {\n    static void Main() {\n        int[] nums = Console.ReadLine().Split().Select(int.Parse).ToArray();\n        Console.WriteLine(string.Join(" ", nums));\n    }\n}' },
+        { name: 'Чтение массива',  code: 'int n = int.Parse(Console.ReadLine());\nint[] arr = Console.ReadLine().Split().Select(int.Parse).ToArray();\nArray.Sort(arr);' },
+        { name: 'List + LINQ',     code: 'var list = new List<int> { 1, 2, 3, 4, 5 };\nvar result = list.Where(x => x % 2 == 0).Select(x => x * x).ToList();\nConsole.WriteLine(string.Join(", ", result));' },
+        { name: 'Dictionary',      code: 'var dict = new Dictionary<string, int>();\nforeach (var word in words) {\n    if (!dict.ContainsKey(word)) dict[word] = 0;\n    dict[word]++;\n}' },
+        { name: 'Класс + метод',   code: 'class Solution {\n    public int Solve(int[] nums) {\n        int sum = 0;\n        foreach (int x in nums) sum += x;\n        return sum;\n    }\n}\nvar sol = new Solution();\nConsole.WriteLine(sol.Solve(new int[]{1,2,3}));' },
+    ],
+    django: [
+        { name: 'Function view',   code: 'from django.shortcuts import render, get_object_or_404\n\ndef my_view(request, pk):\n    if not request.user.is_authenticated:\n        from django.shortcuts import redirect\n        return redirect("login")\n    obj = get_object_or_404(MyModel, pk=pk)\n    return render(request, "template.html", {"obj": obj})' },
+        { name: 'Class-based',     code: 'from django.views import View\nfrom django.shortcuts import render, redirect\n\nclass MyView(View):\n    def get(self, request):\n        items = MyModel.objects.all()\n        return render(request, "list.html", {"items": items})\n\n    def post(self, request):\n        form = MyForm(request.POST)\n        if form.is_valid():\n            form.save()\n            return redirect("list")' },
+        { name: 'Model',           code: 'from django.db import models\nfrom django.conf import settings\n\nclass MyModel(models.Model):\n    title = models.CharField(max_length=200)\n    author = models.ForeignKey(\n        settings.AUTH_USER_MODEL,\n        on_delete=models.CASCADE\n    )\n    created_at = models.DateTimeField(auto_now_add=True)\n\n    def __str__(self): return self.title' },
+        { name: 'ModelForm',       code: 'from django import forms\nfrom .models import MyModel\n\nclass MyForm(forms.ModelForm):\n    def __init__(self, *args, **kwargs):\n        super().__init__(*args, **kwargs)\n        for f in self.fields.values():\n            f.widget.attrs["class"] = "form-control"\n\n    class Meta:\n        model = MyModel\n        fields = ("title",)' },
+        { name: 'URL patterns',    code: 'from django.urls import path\nfrom . import views\n\nurlpatterns = [\n    path("", views.ListView.as_view(), name="list"),\n    path("create/", views.CreateView.as_view(), name="create"),\n    path("<int:pk>/", views.DetailView.as_view(), name="detail"),\n]' },
+    ],
+    winforms: [
+        { name: 'Form шаблон',     code: 'using System;\nusing System.Windows.Forms;\nusing System.Drawing;\n\npublic class MainForm : Form {\n    private Button btnOK;\n    private TextBox txtInput;\n    private Label lblResult;\n\n    public MainForm() {\n        Text = "Приложение";\n        Size = new Size(500, 400);\n        StartPosition = FormStartPosition.CenterScreen;\n        btnOK = new Button { Text = "OK", Location = new Point(330, 18) };\n        txtInput = new TextBox { Location = new Point(20, 20), Width = 300 };\n        lblResult = new Label { Location = new Point(20, 60), AutoSize = true };\n        btnOK.Click += (s,e) => lblResult.Text = txtInput.Text;\n        Controls.AddRange(new Control[]{ txtInput, btnOK, lblResult });\n    }\n\n    [STAThread]\n    static void Main() => Application.Run(new MainForm());\n}' },
+        { name: 'Button Click',    code: 'private void btnSubmit_Click(object sender, EventArgs e) {\n    string input = txtInput.Text.Trim();\n    if (string.IsNullOrEmpty(input)) {\n        MessageBox.Show("Введите данные!", "Ошибка",\n            MessageBoxButtons.OK, MessageBoxIcon.Warning);\n        return;\n    }\n    lblResult.Text = "Результат: " + input;\n    txtInput.Clear();\n}' },
+        { name: 'ListBox',         code: 'listBox1.Items.Clear();\nforeach (var item in myList) listBox1.Items.Add(item.ToString());\n\nlistBox1.SelectedIndexChanged += (s,e) => {\n    if (listBox1.SelectedItem != null)\n        MessageBox.Show("Выбрано: " + listBox1.SelectedItem);\n};' },
+        { name: 'Timer',           code: 'private Timer timer;\nprivate int seconds = 0;\n\nvoid InitTimer() {\n    timer = new Timer { Interval = 1000 };\n    timer.Tick += (s, e) => {\n        seconds++;\n        lblTimer.Text = $"Время: {seconds} сек";\n    };\n    timer.Start();\n}' },
+        { name: 'MessageBox Yes/No', code: 'var res = MessageBox.Show(\n    "Вы уверены?", "Подтверждение",\n    MessageBoxButtons.YesNo, MessageBoxIcon.Question\n);\nif (res == DialogResult.Yes) {\n    // нажали Да\n}' },
+    ],
+};
+
+/* Monaco setup */
+let editor = null;
+
+require.config({ paths: { 'vs': 'https://cdn.jsdelivr.net/npm/monaco-editor@0.44.0/min/vs' } });
+
+require(['vs/editor/editor.main'], function () {
+    monaco.editor.defineTheme('ta', {
+        base: 'vs-dark', inherit: true,
+        rules: [
+            { token: 'comment',  foreground: '484f58', fontStyle: 'italic' },
+            { token: 'keyword',  foreground: 'ff7b72' },
+            { token: 'string',   foreground: 'a5d6ff' },
+            { token: 'number',   foreground: 'f2cc60' },
+            { token: 'type',     foreground: 'ffa657' },
+            { token: 'function', foreground: 'd2a8ff' },
+        ],
+        colors: {
+            'editor.background':                '#080b0f',
+            'editor.foreground':                '#e6edf3',
+            'editorLineNumber.foreground':      '#30363d',
+            'editorLineNumber.activeForeground':'#8b949e',
+            'editor.selectionBackground':       '#1f3a5f',
+            'editor.lineHighlightBackground':   '#0d1117',
+            'editorCursor.foreground':          '#00d4aa',
+            'editorWidget.background':          '#161b22',
+            'editorSuggestWidget.background':   '#161b22',
+            'editorSuggestWidget.border':       '#30363d',
+            'scrollbarSlider.background':       '#30363d55',
+        }
+    });
+
+    editor = monaco.editor.create(document.getElementById('monaco-container'), {
+        value:            STARTER[TASK_SUBJECT] || '// Напишите ваш код здесь\n',
+        language:         LANG_MAP[TASK_SUBJECT] || 'plaintext',
+        theme:            'ta',
+        fontSize:         14,
+        fontFamily:       '"JetBrains Mono", monospace',
+        fontLigatures:    true,
+        lineNumbers:      'on',
+        minimap:          { enabled: false },
+        scrollBeyondLastLine: false,
+        automaticLayout:  true,
+        padding:          { top: 10, bottom: 10 },
+        tabSize:          4,
+        wordWrap:         'off',
+        smoothScrolling:  true,
+        cursorBlinking:   'phase',
+        bracketPairColorization: { enabled: true },
+    });
+
+    editor.onDidChangeCursorPosition(() => {
+        const pos = editor.getPosition();
+        const el = document.getElementById('cursor-pos');
+        if (el) el.textContent = 'Ln ' + pos.lineNumber + ', Col ' + pos.column;
+    });
+
+    editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, function() {
+        syncEditor();
+        document.getElementById('submit-form').submit();
+    });
+
+    /* ── Custom completions: hints + snippets ── */
+    const currentLang  = LANG_MAP[TASK_SUBJECT] || 'plaintext';
+    const currentHints = HINTS[TASK_SUBJECT] || [];
+    const currentSnips = SNIPPETS[TASK_SUBJECT] || [];
+
+    if (currentHints.length || currentSnips.length) {
+        monaco.languages.registerCompletionItemProvider(currentLang, {
+            provideCompletionItems: function(model, position) {
+                var word  = model.getWordUntilPosition(position);
+                var range = {
+                    startLineNumber: position.lineNumber,
+                    endLineNumber:   position.lineNumber,
+                    startColumn:     word.startColumn,
+                    endColumn:       position.column
+                };
+                var suggestions = [];
+
+                currentHints.forEach(function(h) {
+                    var parts = h.split(' — ');
+                    suggestions.push({
+                        label:      parts[0],
+                        kind:       monaco.languages.CompletionItemKind.Function,
+                        detail:     parts[1] || '',
+                        documentation: h,
+                        insertText: parts[0],
+                        range:      range
+                    });
+                });
+
+                currentSnips.forEach(function(s) {
+                    suggestions.push({
+                        label:      '⬡ ' + s.name,
+                        kind:       monaco.languages.CompletionItemKind.Snippet,
+                        detail:     'Сниппет',
+                        documentation: { value: '```\n' + s.code + '\n```' },
+                        insertText: s.code,
+                        range:      range
+                    });
+                });
+
+                return { suggestions: suggestions };
+            }
+        });
+    }
+});
+
+function showTab(name, el) {
+    document.querySelectorAll('.lc-tabs .lc-tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    ['desc','hints','snippets'].forEach(id => {
+        var p = document.getElementById('tab-' + id);
+        if (p) p.style.display = (id === name) ? '' : 'none';
+    });
+}
+
+function renderHints() {
+    var list = document.getElementById('hints-list');
+    var hints = HINTS[TASK_SUBJECT] || [];
+    if (!hints.length) { list.innerHTML = '<div style="color:var(--text-muted);font-size:0.78rem">Нет подсказок</div>'; return; }
+    list.innerHTML = hints.map(function(h) { return '<div class="hint-item">' + escHTML(h) + '</div>'; }).join('');
+}
+
+function renderSnippets() {
+    var list = document.getElementById('snippets-list');
+    var snips = SNIPPETS[TASK_SUBJECT] || [];
+    if (!snips.length) { list.innerHTML = '<div style="color:var(--text-muted);font-size:0.78rem">Нет сниппетов</div>'; return; }
+    list.innerHTML = snips.map(function(s, i) {
+        return '<div class="snippet-card" id="snip-' + i + '">' +
+            '<div class="snippet-header" onclick="toggleSnippet(' + i + ')">' +
+                '<span class="snippet-name">' + escHTML(s.name) + '</span>' +
+                '<button class="snippet-insert-btn" onclick="insertSnippet(' + i + ', event)"><i class="bi bi-plus"></i> Вставить</button>' +
+            '</div>' +
+            '<pre class="snippet-preview">' + escHTML(s.code) + '</pre>' +
+        '</div>';
+    }).join('');
+}
+
+function toggleSnippet(i) { document.getElementById('snip-' + i).classList.toggle('expanded'); }
+
+function insertSnippet(i, event) {
+    event.stopPropagation();
+    if (!editor) return;
+    var snips = SNIPPETS[TASK_SUBJECT] || [];
+    if (!snips[i]) return;
+    var pos = editor.getPosition();
+    editor.executeEdits('snippet', [{
+        range: new monaco.Range(pos.lineNumber, pos.column, pos.lineNumber, pos.column),
+        text: snips[i].code
+    }]);
+    editor.focus();
+}
+
+function syncEditor() {
+    if (editor) document.getElementById('id_code').value = editor.getValue();
+    var di = document.getElementById('desc-input');
+    if (di) document.getElementById('id_description').value = di.value;
+}
+
+function runTests() {
+    if (!editor) return;
+    setOutputStatus('run', '<span class="spinner-lc"></span> Запуск...');
+    showOutput('<span style="color:var(--accent-blue)">// Запуск тест-кейсов...</span>');
+    setTimeout(function() {
+        setOutputStatus('', '');
+        showOutput('<span style="color:var(--accent-amber)">// Нажмите Submit (Ctrl+Enter) для отправки.<br>// После отправки результат появится на странице задания.</span>');
+    }, 800);
+}
+
+function showOutput(html) {
+    var body = document.getElementById('output-body');
+    if (body) body.innerHTML = html;
+    expandOutput();
+}
+
+function setOutputStatus(type, html) {
+    var el = document.getElementById('output-status');
+    if (!el) return;
+    el.className = 'oh-status' + (type ? ' ' + type : '');
+    el.innerHTML = html;
+}
+
+function toggleOutput() {
+    var out = document.getElementById('lc-output');
+    out.classList.toggle('collapsed');
+    out.style.height = out.classList.contains('collapsed') ? '34px' : '180px';
+}
+
+function expandOutput() {
+    var out = document.getElementById('lc-output');
+    out.classList.remove('collapsed');
+    out.style.height = '180px';
+}
+
+document.getElementById('id_file').addEventListener('change', function() {
+    var el = document.getElementById('file-name');
+    if (el) el.textContent = this.files[0] ? this.files[0].name : '';
+});
+
+/* Panel resize */
+(function() {
+    var resizer = document.getElementById('lc-resize');
+    var left = document.getElementById('lc-left');
+    var dragging = false, startX = 0, startW = 0;
+    resizer.addEventListener('mousedown', function(e) {
+        dragging = true; startX = e.clientX; startW = left.getBoundingClientRect().width;
+        resizer.classList.add('dragging'); document.body.style.cursor = 'col-resize';
+        document.body.style.userSelect = 'none';
+    });
+    document.addEventListener('mousemove', function(e) {
+        if (!dragging) return;
+        var newW = Math.max(280, Math.min(600, startW + e.clientX - startX));
+        left.style.width = newW + 'px';
+    });
+    document.addEventListener('mouseup', function() {
+        if (!dragging) return; dragging = false;
+        resizer.classList.remove('dragging'); document.body.style.cursor = ''; document.body.style.userSelect = '';
+    });
+})();
+
+/* Output resize */
+(function() {
+    var resizer = document.getElementById('output-resize');
+    var output = document.getElementById('lc-output');
+    var dragging = false, startY = 0, startH = 0;
+    resizer.addEventListener('mousedown', function(e) {
+        dragging = true; startY = e.clientY; startH = output.getBoundingClientRect().height;
+        document.body.style.cursor = 'row-resize'; document.body.style.userSelect = 'none';
+    });
+    document.addEventListener('mousemove', function(e) {
+        if (!dragging) return;
+        var newH = Math.max(34, Math.min(400, startH + startY - e.clientY));
+        output.style.height = newH + 'px';
+        if (newH <= 34) output.classList.add('collapsed'); else output.classList.remove('collapsed');
+    });
+    document.addEventListener('mouseup', function() {
+        if (!dragging) return; dragging = false;
+        document.body.style.cursor = ''; document.body.style.userSelect = '';
+    });
+})();
+
+function escHTML(str) {
+    return String(str).replace(/[&<>"']/g, function(m) {
+        return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];
+    });
+}
+
+document.addEventListener('DOMContentLoaded', function() { renderHints(); renderSnippets(); });
+</script>
+{% endblock %}
